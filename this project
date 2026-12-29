@@ -1,0 +1,11 @@
+The mini Fastn idea. A small assistant that connects a few
+outside services, like email, a calendar, and a to-do list. Then an AI agent uses them as tools.
+You'd build it as your own API with FastAPI, so people can
+ask it things. Behind it, it calls the outside APIs.
+And you add login and a Docker setup, like your bookstore.
+So you'd practice both sides. Building an API, and using other people's APIs.
+
+Yes, you can. And it's not as big as it feels,
+because you've already built every piece separately.
+Email in the webcam project. A to-do app. APIs with Flask and FastAPI.
+Login with JWT. Docker. This just puts them together
