@@ -1,49 +1,47 @@
 from fastapi import FastAPI, HTTPException
 from starlette import status
-from pythantic import Task
+from routes.todo import app_todo
+from utils.security import get_hashed_password, verify_password, create_jwt_token
+from models.user import User
 import sqlite3
 
 
+# create the fastapi app
 app = FastAPI(
 )
-connection = sqlite3.connect(database="todos.db", check_same_thread=False)
+
+connection = sqlite3.connect(database="users.db", check_same_thread=False)
+
+app.include_router(
+    app_todo,
+    prefix="/todo",
+)
+
+# for checking the app is working
+@app.get("/healthcheck")
+def healthcheck():
+    return "ok"
 
 
-@app.get("/hey")
-def hello_world():
-    word = "hello"
-    return word
-
-@app.get("/todo")
-def todos():
+@app.post("/register")
+def register(user: User):
+    hashed_password = get_hashed_password(user.password)
     cursor = connection.cursor()
-    cursor.execute("SELECT * FROM tasks")
-    todos = cursor.fetchall()
-    return todos
-
-@app.post("/addtodo")
-def add_todo(todo: Task):
-    cursor = connection.cursor()
-    cursor.execute("INSERT INTO tasks (task) VALUES (?)", ((todo.task,)))
-
+    cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", ((user.username, hashed_password,)))
     connection.commit()
     cursor.close()
-    # connection.close()
+    return {"message": "user registered"}
 
-    return f"{todo.task} added to list"
 
-@app.delete("/deltodo")
-def del_todo(todo: int):
+@app.post("/login")
+def login(user : User):
     cursor = connection.cursor()
-    cursor.execute(
-        "DELETE FROM tasks WHERE task = ?",
-        ((todo,))
-    )
-    connection.commit()
+    cursor.execute("SELECT * FROM users WHERE username = ?", ((user.username,)))
+    row = cursor.fetchone()
     cursor.close()
-    return f"Task {todo} deleted from list"
-    # if todo in todo_list:
-    #     todo_list.remove(todo)
-    # else:
-    #     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,)
-    # return todo_list
+    if row and verify_password(user.password, row[2]):
+        jwt_token = create_jwt_token(user)
+        return {"access_token": jwt_token}
+    else:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="login failed")
+
