@@ -1,7 +1,9 @@
 from fastapi import HTTPException, APIRouter
+from fastapi.params import Depends
 from starlette import status
 from models.pythantic import Task
 import sqlite3
+from utils.security import check_jwt_token
 
 # connect with sqlite database
 connection = sqlite3.connect(database="todos.db", check_same_thread=False)
@@ -10,7 +12,7 @@ app_todo = APIRouter()
 
 # show the to-do list
 @app_todo.get("/todos")
-def todos():
+def todos(username: str = Depends(check_jwt_token)):
     cursor = connection.cursor()
     cursor.execute("SELECT * FROM tasks")
     todos = cursor.fetchall()
@@ -19,7 +21,7 @@ def todos():
 
 # add the task to-do list
 @app_todo.post("/addtodo")
-def add_todo(todo: Task):
+def add_todo(todo: Task, username: str = Depends(check_jwt_token)):
     cursor = connection.cursor()
     cursor.execute("INSERT INTO tasks (task) VALUES (?)", ((todo.task,)))
 
@@ -30,7 +32,7 @@ def add_todo(todo: Task):
 
 # delete the task from to-do list
 @app_todo.delete("/deltodo")
-def del_todo(todo: str):
+def del_todo(todo: str = Depends(check_jwt_token)):
     cursor = connection.cursor()
     result = cursor.execute(
         "DELETE FROM tasks WHERE task = ?",

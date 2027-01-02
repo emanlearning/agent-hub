@@ -46,7 +46,7 @@ def create_jwt_token(user: User):
 
     return jwt_token
 
-
+# check weather the token is valid
 async def check_jwt_token(token: str = Depends(oauth_schema)):
     try:
         data = jwt.decode(token, JWT_SECRET_KEY, algorithms=[JWT_ALGORITHM])

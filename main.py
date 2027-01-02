@@ -22,7 +22,7 @@ app.include_router(
 def healthcheck():
     return "ok"
 
-
+# register the user
 @app.post("/register")
 def register(user: User):
     hashed_password = get_hashed_password(user.password)
@@ -32,7 +32,7 @@ def register(user: User):
     cursor.close()
     return {"message": "user registered"}
 
-
+# authorization for user
 @app.post("/login")
 def login(user : User):
     cursor = connection.cursor()
